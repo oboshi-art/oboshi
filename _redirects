@@ -7,9 +7,6 @@ http://www.oboshi.art/* https://oboshi.art/:splat 301!
 # Redirect www to non-www
 https://www.oboshi.art/* https://oboshi.art/:splat 301!
 
-# /work/<slug> -> <slug>.html (served as 200 so the canonical URL /work/<slug> stays)
-/work/:slug /:slug 200
-
 # Trailing-slash variants of top-level pages
 /for-galleries/ /for-galleries 301
 /for-spaces/ /for-spaces 301
