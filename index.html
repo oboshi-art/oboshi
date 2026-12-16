@@ -874,6 +874,12 @@ footer{padding:2rem 3rem 5rem;display:flex;justify-content:space-between;align-i
 .modal-val{font-size:.6rem;color:var(--ink);text-align:right}
 .modal-price-big{font-family:'Bebas Neue',sans-serif;font-size:2.3rem;letter-spacing:.04em;color:var(--accent);margin:.8rem 0 .2rem}
 .modal-desc{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.95rem;line-height:1.85;color:var(--ink2);margin:.8rem 0 1rem}
+.m-film{margin:0 0 1.2rem;max-width:320px}
+.m-film-tag{display:block;font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+.m-film video{display:block;width:100%;height:auto;aspect-ratio:4/5;background:#000}
+.m-film-credit{margin-top:.5rem;font-family:'DM Mono',monospace;font-size:.46rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+.m-film-credit a{color:inherit;text-decoration:none;border-bottom:1px solid var(--border)}
+.m-film-credit a:hover{color:var(--ink)}
 .ai-declaration{margin:1rem 0 1.2rem;padding:.9rem 1.2rem;border-left:2px solid var(--border);position:relative;background:rgba(0,0,0,.015)}
 .ai-declaration-label{font-size:.4rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ink3);margin-bottom:.55rem;display:block}
 .ai-declaration-poem{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.88rem;line-height:1.9;color:var(--ink2);margin-bottom:.6rem}
@@ -4054,6 +4060,11 @@ A striking eruption of bright yellow in the upper left serves as a source of pri
       <div class="modal-row"><span class="modal-lbl">Medium</span><span class="modal-val" id="m-medium"></span></div>
       <div class="modal-row"><span class="modal-lbl">Size</span><span class="modal-val" id="m-size"></span></div>
       <div class="modal-desc" id="m-desc"></div>
+      <div class="m-film" id="m-film" hidden>
+        <span class="m-film-tag" id="m-film-tag">Film</span>
+        <video id="m-film-video" controls playsinline preload="none"></video>
+        <div class="m-film-credit" id="m-film-credit"></div>
+      </div>
 
       <!-- AI Declaration — 3層構造: 人間・AI・検索エンジン -->
       <div class="ai-declaration" id="ai-declaration" aria-label="Work statement">
@@ -4560,6 +4571,13 @@ const works = [
     "price": "€4,000",
     "priceNum": 4000,
     "img": "images/winterbild-web.jpg",
+    "video": {
+      "src": "images/winterbild-film.mp4",
+      "poster": "images/winterbild-film-poster.jpg",
+      "label": "Film",
+      "credit": "zobel.film.stage",
+      "creditUrl": "https://www.instagram.com/zobel.film.stage/"
+    },
     "images": [
       "images/winterbild-web.jpg",
       "images/Winterbild web1.jpg",
@@ -7008,6 +7026,30 @@ function openModal(i){
   document.getElementById('m-size').textContent=w.size;
   document.getElementById('m-desc').textContent=w.desc;
 
+  // ── Film（作品に video があれば表示。自動再生しない）──
+  (function(){
+    var box=document.getElementById('m-film'),v=document.getElementById('m-film-video');
+    if(!box||!v) return;
+    try{v.pause();}catch(e){}
+    if(w.video&&w.video.src){
+      v.setAttribute('poster',w.video.poster||'');
+      v.setAttribute('src',w.video.src);
+      v.load();
+      document.getElementById('m-film-tag').textContent=w.video.label||'Film';
+      var c=document.getElementById('m-film-credit');
+      c.textContent='';
+      if(w.video.credit){
+        c.appendChild(document.createTextNode('Film & music: '));
+        if(w.video.creditUrl){var a=document.createElement('a');a.href=w.video.creditUrl;a.target='_blank';a.rel='noopener';a.textContent=w.video.credit;c.appendChild(a);}
+        else c.appendChild(document.createTextNode(w.video.credit));
+      }
+      box.hidden=false;
+    } else {
+      v.removeAttribute('src');v.removeAttribute('poster');
+      box.hidden=true;
+    }
+  })();
+
   // ── AI Declaration ──────────────────────────────────────────────
   // 詩的な層（人間が読む）
   const poemEl = document.getElementById('ai-declaration-poem');
@@ -7115,6 +7157,7 @@ function openModal(i){
   try{ history.replaceState(null,'',location.pathname+location.search+'#work-'+slugifyTitle(w.title)); }catch(e){}
 }
 function closeModal(){
+  try{var fv=document.getElementById('m-film-video');if(fv){fv.pause();}}catch(e){}
   document.getElementById('modal').classList.remove('open');
   currentWork=null;
   currentImages=[];
@@ -7693,6 +7736,7 @@ document.getElementById('admin-save').addEventListener('click', () => {
     digitalStripeLink: digitalStripeLink || null,
     downloadLink: downloadLink || null,
     aiLetter: aiLetter || null,
+    video: (editingIndex >= 0 && works[editingIndex] && works[editingIndex].video) ? works[editingIndex].video : undefined,
     freq: hasFreq ? {
       dominant: freqDominant ? freqDominant.split(',').map(s => s.trim()).filter(Boolean) : [],
       mood: freqMood || '',
